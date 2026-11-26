@@ -15,44 +15,31 @@
 
 from manim import *
 
-# ── 디자인 토큰 ──────────────────────────────────────────────
-FONT = "Noto Sans CJK KR"
-BG = "#12141A"
-PANEL = "#1D212B"
-INK = "#ECEFF4"
-MUTED = "#8B93A5"
-C1 = "#4FA9F0"   # 파랑
-C2 = "#F2A541"   # 주황
-C3 = "#62C48E"   # 초록
-GLASS = "#BFD9EE"
-WATER = "#3D9BE9"
-WATER_TOP = "#9ED6FF"
-WRONG = "#EF5B5B"
+# ── 디자인: 공통 테마(미드나잇 모던) ─────────────────────────
+import sys, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import theme
+from theme import INK, MUTED, PANEL, GLASS, WATER, WATER_TOP, BG_3D, bg, kicker
 
+C1, C2, C3, WRONG = theme.BLUE, theme.ORANGE, theme.GREEN, theme.RED
+BG = BG_3D
 config.background_color = BG
 
 S = 3.0          # 정육면체 한 변
 H = S / 2
 
+_W = {NORMAL: "Regular", MEDIUM: "SemiBold", BOLD: "ExtraBold"}
+
 
 def T(s, size=40, color=INK, weight=NORMAL):
-    return Text(s, font=FONT, font_size=size, color=color, weight=weight)
+    return theme.T(s, size, color, _W.get(weight, "Bold"))
 
 
-def caption_box(text, accent=C2, size=36, where=UP):
-    """둥근 패널 + 왼쪽 강조 막대가 있는 자막."""
-    t = T(text, size, INK, weight=MEDIUM)
-    panel = RoundedRectangle(corner_radius=0.16, width=t.width + 0.9, height=t.height + 0.5,
-                             fill_color=PANEL, fill_opacity=0.92, stroke_width=0)
-    bar = RoundedRectangle(corner_radius=0.04, width=0.09, height=t.height + 0.2,
-                           fill_color=accent, fill_opacity=1, stroke_width=0)
-    bar.move_to(panel.get_left() + RIGHT * 0.25)
-    t.move_to(panel).shift(RIGHT * 0.12)
-    return VGroup(panel, bar, t).to_edge(where, buff=0.35)
+def caption_box(text, accent=C2, size=32, where=UP):
+    return theme.caption(text, None, where, accent, size)
 
 
-def brand_tag():
-    return T("외우지마 수학", 22, MUTED).to_corner(DR, buff=0.3)
+brand_tag = theme.brand_tag
 
 
 # ── 3D 도형 헬퍼 ─────────────────────────────────────────────
@@ -179,6 +166,7 @@ class Base3D(ThreeDScene):
     def flat(self):
         self.stop_ambient_camera_rotation()
         self.set_camera_orientation(phi=0, theta=-90 * DEGREES, zoom=1, frame_center=ORIGIN)
+        self.add(bg())
 
 
 # ── S1 질문 ──────────────────────────────────────────────────
@@ -186,18 +174,21 @@ class S1Hook(Base3D):
     def construct(self):
         self.flat()
         self.tag()
-        f = T("뿔의 부피 = 1/3 × 밑넓이 × 높이", 56, weight=BOLD)
+        k = kicker("EP 02  ·  중1 입체도형")
+        f = T("뿔의 부피 = 1/3 × 밑넓이 × 높이", 60, weight=BOLD)
+        k.next_to(f, UP, 0.45)
+        self.play(FadeIn(k, shift=DOWN * 0.1))
         self.play(Write(f), run_time=1.5)
         self.wait(0.6)
         third = f[5:8]   # "1/3" (공백 제외 인덱스)
-        self.play(third.animate.set_color(C2).scale(1.25), run_time=0.6)
+        self.play(third.animate.set_color(C2), run_time=0.6)
         q = T("그런데… 왜 하필 1/3일까?", 42, C2, weight=MEDIUM).next_to(f, DOWN, 0.8)
         self.play(FadeIn(q, shift=UP * 0.2))
         self.wait(0.8)
         sub = T("외우지 말고, 직접 잘라봅시다.", 34, MUTED).next_to(q, DOWN, 0.5)
         self.play(FadeIn(sub))
         self.wait(1.2)
-        self.play(FadeOut(VGroup(f, q, sub)))
+        self.play(FadeOut(VGroup(k, f, q, sub)))
 
 
 # ── S2 정육면체 → 사각뿔 3개 ────────────────────────────────

@@ -1,279 +1,261 @@
-"""외우지마 수학 EP01: (a+b)²는 왜 a²+b²가 아닐까
+"""외우지마 수학 EP01: (a+b)²는 왜 a²+b²가 아닐까  (스타일: 미드나잇 모던)
 
 렌더링:
     manim -qh scenes.py Ep01Full        # 전체 (1080p)
     manim -ql scenes.py S2Square        # 장면 하나만 미리보기 (480p)
 
-장면 순서 (대본 구성과 1:1 대응)
-    S1Hook      0:00  질문: (a+b)² = a²+b² ?
-    S2Square    0:30  정사각형을 4조각으로 나누기
-    S3Formula   2:30  조각 → 공식 a²+2ab+b²
-    S4Example1  3:00  예제① 보여주기: (x+3)²
-    S5Example2  3:45  예제② 같이 하기: (x+5)²
-    S6Example3  4:30  예제③ 혼자 하기: (2x+1)²
-    S7Outro     5:30  정리: 외우지 말고 정사각형을 그려라
+장면 순서 (PLAN.md 구성표와 1:1)
+    S1Hook      질문: (a+b)² = a²+b² ?
+    S2Square    정사각형을 4조각으로 나누기
+    S3Formula   조각 → 공식 a²+2ab+b²
+    S4Example1  예제① 보여주기: (x+3)²
+    S5Example2  예제② 같이 하기: (x+5)²
+    S6Example3  예제③ 혼자 하기: (2x+1)²
+    S7Outro     정리
 """
+import sys, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from theme import *
 
-from manim import *
-
-# ── 디자인 토큰 ──────────────────────────────────────────────
-FONT = "Noto Sans CJK KR"
-BG = "#14161C"
-INK = "#ECEFF4"
-MUTED = "#8B93A5"
-A_COL = "#4FA9F0"   # a 조각 (파랑)
-B_COL = "#F2A541"   # b 조각 (주황)
-AB_COL = "#62C48E"  # ab 조각 (초록)
-WRONG = "#EF5B5B"
-OK_COL = "#62C48E"
-
-config.background_color = BG
+COLS = [BLUE, GREEN, GREEN, ORANGE]   # a², ab, ab, b²
 
 
-def T(s, size=40, color=INK, weight=NORMAL):
-    return Text(s, font=FONT, font_size=size, color=color, weight=weight)
-
-
-def build_square(a, b, a_lab, b_lab, piece_labs, unit=1.0, label_size=40):
-    """한 변이 a+b인 정사각형을 4조각으로 만든다.
-
-    piece_labs: (왼위, 오른위, 왼아래, 오른아래) 조각 안에 쓸 글자
-    반환: dict(pieces=[4개 사각형], labels=[4개 글자], sides=VGroup(변 표시))
-    """
-    A, B = a * unit, b * unit
-    cols = [A_COL, AB_COL, AB_COL, B_COL]
-    sizes = [(A, A), (B, A), (A, B), (B, B)]  # (가로, 세로)
-    # 왼쪽 위 꼭짓점을 원점으로 잡고 배치
-    offsets = [(0, 0), (A, 0), (0, -A), (A, -A)]
-    pieces, labels = [], []
-    for (w, h), (dx, dy), c, lab in zip(sizes, offsets, cols, piece_labs):
-        r = Rectangle(width=w, height=h, stroke_color=INK, stroke_width=3,
-                      fill_color=c, fill_opacity=0.55)
-        r.move_to([dx + w / 2, dy - h / 2, 0])
-        t = T(lab, label_size, weight=BOLD).move_to(r)
-        if t.width > w * 0.9:
-            t.scale_to_fit_width(w * 0.85)
-        pieces.append(r)
-        labels.append(t)
-    group = VGroup(*pieces, *labels)
-    shift = -group.get_center()
-    for m in pieces + labels:
-        m.shift(shift)
-
-    # 위쪽 변: a | b,  왼쪽 변: a / b
-    tl = pieces[0].get_corner(UL)
-    top_a = BraceBetweenPoints(tl, tl + RIGHT * A, UP, color=A_COL)
-    top_b = BraceBetweenPoints(tl + RIGHT * A, tl + RIGHT * (A + B), UP, color=B_COL)
-    left_a = BraceBetweenPoints(tl + DOWN * A, tl, LEFT, color=A_COL)
-    left_b = BraceBetweenPoints(tl + DOWN * (A + B), tl + DOWN * A, LEFT, color=B_COL)
+def build_square(a, b, a_lab, b_lab, labs, label_size=44):
+    """한 변이 a+b인 정사각형을 둥근 색 블록 4개로. 반환: pieces(4), sides(변 글자)"""
+    sizes = [(a, a), (b, a), (a, b), (b, b)]
+    offs = [(0, 0), (a, 0), (0, -a), (a, -a)]
+    pieces = VGroup()
+    for (w, h), (dx, dy), c, lab in zip(sizes, offs, COLS, labs):
+        p = block(w, h, c, lab, label_size)
+        p.move_to([dx + w / 2, dy - h / 2, 0])
+        pieces.add(p)
+    pieces.move_to(ORIGIN)
     sides = VGroup(
-        top_a, T(a_lab, 36, A_COL).next_to(top_a, UP, 0.1),
-        top_b, T(b_lab, 36, B_COL).next_to(top_b, UP, 0.1),
-        left_a, T(a_lab, 36, A_COL).next_to(left_a, LEFT, 0.1),
-        left_b, T(b_lab, 36, B_COL).next_to(left_b, LEFT, 0.1),
+        T(a_lab, 34, BLUE).next_to(pieces[0], UP, 0.22),
+        T(b_lab, 34, ORANGE).next_to(pieces[1], UP, 0.22),
+        T(a_lab, 34, BLUE).next_to(pieces[0], LEFT, 0.22),
+        T(b_lab, 34, ORANGE).next_to(pieces[2], LEFT, 0.22),
     )
-    return dict(pieces=pieces, labels=labels, sides=sides)
+    return pieces, sides
 
 
-def brand_tag():
-    return T("외우지마 수학", 22, MUTED).to_corner(DR, buff=0.3)
+class Base(Scene):
+    def setup_bg(self):
+        self.add(bg(), brand_tag())
+
+    def say(self, text, step=None, old=None, accent=ORANGE):
+        c = caption(text, step, accent=accent)
+        if old is None:
+            self.play(FadeIn(c, shift=UP * 0.15), run_time=0.5)
+        else:
+            self.play(FadeOut(old, shift=DOWN * 0.15), FadeIn(c, shift=UP * 0.15), run_time=0.5)
+        return c
+
+    def clear_all(self):
+        keep = [m for m in self.mobjects if isinstance(m, ImageMobject)]
+        rest = [m for m in self.mobjects if m not in keep]
+        self.play(*[FadeOut(m) for m in rest], run_time=0.6)
+        self.add(brand_tag())
 
 
 # ── S1 질문 ──────────────────────────────────────────────────
-class S1Hook(Scene):
+class S1Hook(Base):
     def construct(self):
-        self.add(brand_tag())
-        q = T("(a+b)²  =  a² + b²  ?", 64, weight=BOLD)
-        self.play(Write(q), run_time=1.5)
-        self.wait(0.8)
-        sub = T("많은 학생이 이렇게 씁니다", 32, MUTED).next_to(q, DOWN, 0.6)
-        self.play(FadeIn(sub, shift=UP * 0.2))
-        self.wait(0.8)
-        cross = Cross(q, stroke_color=WRONG, stroke_width=8)
-        self.play(Create(cross))
+        self.setup_bg()
+        k = kicker("EP 01  ·  중3 곱셈공식")
+        q = T("(a+b)² = a² + b²", 96, INK, "ExtraBold")
+        sub = T("많은 학생이 이렇게 씁니다. 정말 맞을까요?", 32, MUTED, "Medium")
+        VGroup(k, q, sub).arrange(DOWN, buff=0.45)
+        self.play(FadeIn(k, shift=DOWN * 0.1))
+        self.play(Write(q), run_time=1.4)
+        self.play(FadeIn(sub))
         self.wait(0.6)
-        why = T("왜 틀렸을까?  공식 말고, 그림으로 봅시다.", 36, B_COL)
-        why.next_to(sub, DOWN, 0.6)
-        self.play(FadeIn(why))
+        strike = Line(q.get_left() + LEFT * 0.15, q.get_right() + RIGHT * 0.15,
+                      stroke_color=RED, stroke_width=10)
+        self.play(Create(strike), run_time=0.5)
+        why = T("공식 말고, 그림으로 확인해봅시다.", 34, ORANGE, "Bold").move_to(sub)
+        self.play(FadeOut(sub, shift=UP * 0.1), FadeIn(why, shift=UP * 0.1))
         self.wait(1.5)
-        self.play(FadeOut(VGroup(q, sub, cross, why)))
+        self.clear_all()
 
 
 # ── S2 정사각형 4조각 ────────────────────────────────────────
-class S2Square(Scene):
+class S2Square(Base):
     def construct(self):
-        self.add(brand_tag())
+        self.setup_bg()
         a, b = 2.6, 1.4
 
-        # 1) 선분 a, b
-        seg_a = Line(ORIGIN, RIGHT * a, color=A_COL, stroke_width=10)
-        seg_b = Line(RIGHT * a, RIGHT * (a + b), color=B_COL, stroke_width=10)
-        segs = VGroup(seg_a, seg_b).move_to(ORIGIN)
-        la = T("a", 40, A_COL).next_to(seg_a, UP)
-        lb = T("b", 40, B_COL).next_to(seg_b, UP)
-        self.play(Create(seg_a), FadeIn(la))
-        self.play(Create(seg_b), FadeIn(lb))
-        cap = T("길이가 a+b인 막대", 32, MUTED).to_edge(UP)
-        self.play(FadeIn(cap))
+        # 1) 막대 a, b
+        seg_a = RoundedRectangle(corner_radius=0.06, width=a - 0.06, height=0.16,
+                                 fill_color=BLUE, fill_opacity=1, stroke_width=0)
+        seg_b = RoundedRectangle(corner_radius=0.06, width=b - 0.06, height=0.16,
+                                 fill_color=ORANGE, fill_opacity=1, stroke_width=0)
+        bar = VGroup(seg_a, seg_b).arrange(RIGHT, buff=0.06).move_to(UP * 0.3)
+        la = T("a", 40, BLUE).next_to(seg_a, UP, 0.25)
+        lb = T("b", 40, ORANGE).next_to(seg_b, UP, 0.25)
+        c = self.say("길이가 a + b 인 막대가 있어요", "STEP 1")
+        self.play(GrowFromEdge(seg_a, LEFT), FadeIn(la))
+        self.play(GrowFromEdge(seg_b, LEFT), FadeIn(lb))
         self.wait(0.8)
 
         # 2) 제곱 = 정사각형
-        cap2 = T("(a+b)² = 한 변이 a+b인 정사각형의 넓이", 32, MUTED).to_edge(UP)
-        sq = build_square(a, b, "a", "b", ["a²", "ab", "ab", "b²"])
-        outer = Square(side_length=a + b, stroke_color=INK, stroke_width=4)
-        outer.move_to(VGroup(*sq["pieces"]))
-        self.play(ReplacementTransform(cap, cap2),
-                  FadeOut(VGroup(la, lb)),
-                  segs.animate.move_to(outer.get_top()))
-        self.play(ReplacementTransform(segs, outer), run_time=1.2)
-        self.play(FadeIn(sq["sides"]))
-        self.wait(0.6)
+        c = self.say("(a+b)² 은 한 변이 a + b 인 정사각형의 넓이", "STEP 2", old=c)
+        pieces, sides = build_square(a, b, "a", "b", ["a²", "ab", "ab", "b²"])
+        VGroup(pieces, sides).shift(UP * 0.35)
+        outline = RoundedRectangle(corner_radius=0.14, width=a + b - 0.02, height=a + b - 0.02,
+                                   stroke_color=INK, stroke_width=3).move_to(pieces)
+        self.play(FadeOut(VGroup(la, lb)), bar.animate.move_to(outline.get_top()), run_time=0.8)
+        self.play(ReplacementTransform(bar, outline), run_time=1.0)
+        self.play(FadeIn(sides))
+        self.wait(0.5)
 
-        # 3) 4조각으로 자르기
-        cap3 = T("가로, 세로를 a와 b로 자르면…", 32, MUTED).to_edge(UP)
-        self.play(ReplacementTransform(cap2, cap3))
-        for p, l in zip(sq["pieces"], sq["labels"]):
-            self.play(FadeIn(p), Write(l), run_time=0.7)
-        self.remove(outer)
+        # 3) 4조각
+        c = self.say("가로와 세로를 a 와 b 로 나누면…", "STEP 3", old=c)
+        for p in pieces:
+            self.play(FadeIn(p, scale=0.9), run_time=0.55)
+        self.play(FadeOut(outline), run_time=0.3)
         self.wait(0.8)
 
-        # 4) a²+b²만 하면 무엇이 빠지나
-        cap4 = T("a² + b² 만 쓰면, 이 두 조각을 빠뜨린 것", 32, WRONG).to_edge(UP)
-        self.play(ReplacementTransform(cap3, cap4))
-        missing = VGroup(sq["pieces"][1], sq["pieces"][2])
-        self.play(*[p.animate.set_fill(WRONG, 0.8) for p in missing],
-                  Indicate(VGroup(sq["labels"][1], sq["labels"][2]), color=WRONG))
-        self.wait(1.2)
-        self.play(*[p.animate.set_fill(AB_COL, 0.55) for p in missing])
-        self.wait(0.5)
-        self.play(FadeOut(Group(*self.mobjects)), FadeIn(brand_tag()))
+        # 4) a²+b² 만 쓰면?
+        c = self.say("a² + b² 만 쓰면, 이 두 조각을 빠뜨린 거예요", old=c, accent=RED)
+        ab = VGroup(pieces[1], pieces[2])
+        self.play(*[p[0].animate.set_fill(RED) for p in ab], run_time=0.5)
+        self.play(*[Wiggle(p, scale_value=1.06) for p in ab], run_time=1.0)
+        self.wait(1.0)
+        self.play(*[p[0].animate.set_fill(GREEN) for p in ab], run_time=0.5)
+        self.wait(0.4)
+        self.clear_all()
 
 
 # ── S3 조각 → 공식 ───────────────────────────────────────────
-class S3Formula(Scene):
+class S3Formula(Base):
     def construct(self):
-        self.add(brand_tag())
-        a, b = 2.2, 1.2
-        sq = build_square(a, b, "a", "b", ["a²", "ab", "ab", "b²"])
-        body = VGroup(*sq["pieces"], *sq["labels"], sq["sides"]).shift(LEFT * 3)
-        self.add(body)
-        self.wait(0.5)
+        self.setup_bg()
+        pieces, sides = build_square(2.3, 1.25, "a", "b", ["a²", "ab", "ab", "b²"])
+        VGroup(pieces, sides).move_to(LEFT * 3.2 + DOWN * 0.2)
+        self.add(pieces, sides)
+        c = self.say("조각을 그대로 식으로 옮겨볼게요", "STEP 4")
 
-        lhs = T("(a+b)²  =", 48, weight=BOLD).move_to(RIGHT * 2.6 + UP * 1.2)
-        self.play(Write(lhs))
+        lhs = T("(a+b)²", 60, INK, "ExtraBold")
         terms = ["a²", "+", "ab", "+", "ab", "+", "b²"]
-        row = VGroup(*[T(t, 48, weight=BOLD) for t in terms]).arrange(RIGHT, buff=0.25)
-        row.next_to(lhs, DOWN, 0.6).align_to(lhs, LEFT)
-        for i, idx in enumerate([0, 2, 4, 6]):
-            src = sq["labels"][i].copy()
-            if i > 0:
-                self.play(FadeIn(row[idx - 1]), run_time=0.3)
-            self.play(Transform(src, row[idx]), run_time=0.8)
-        self.wait(0.6)
+        row = VGroup(*[T(t, 40, MUTED, "Medium") for t in terms]).arrange(RIGHT, buff=0.18)
+        eq_row = VGroup(T("=", 40, MUTED, "Medium"), row).arrange(RIGHT, buff=0.18)
+        res = T("= a² + 2ab + b²", 60, GREEN, "ExtraBold")
+        block_eq = VGroup(lhs, eq_row, res).arrange(DOWN, aligned_edge=LEFT, buff=0.38)
+        block_eq.move_to(RIGHT * 3.0 + DOWN * 0.2)
 
-        final = T("= a² + 2ab + b²", 52, AB_COL, weight=BOLD)
-        final.next_to(row, DOWN, 0.6).align_to(lhs, LEFT)
-        self.play(Write(final))
-        box = SurroundingRectangle(final, color=AB_COL, buff=0.2)
-        self.play(Create(box))
-        note = T("ab 조각이 2개라서 2ab", 30, MUTED).next_to(box, DOWN, 0.4)
-        self.play(FadeIn(note))
+        self.play(Write(lhs))
+        self.play(FadeIn(eq_row[0]), run_time=0.3)
+        for i, idx in enumerate([0, 2, 4, 6]):
+            src = pieces[i][2].copy()
+            if i > 0:
+                self.play(FadeIn(row[idx - 1]), run_time=0.25)
+            self.play(pieces[i].animate.scale(1.07), rate_func=there_and_back, run_time=0.4)
+            self.play(Transform(src, row[idx]), run_time=0.7)
+            self.remove(src); self.add(row[idx])
+        self.wait(0.4)
+        c = self.say("ab 조각이 두 개니까 2ab", old=c, accent=GREEN)
+        self.play(Write(res), run_time=1.0)
+        self.play(Create(answer_pill(res)), run_time=0.6)
         self.wait(2)
-        self.play(FadeOut(Group(*self.mobjects)), FadeIn(brand_tag()))
+        self.clear_all()
 
 
 # ── 예제 공통 ────────────────────────────────────────────────
-def example_layout(scene, title, a, b, a_lab, b_lab, labs, answer, hide=(), pause=False):
-    scene.add(brand_tag())
-    head = T(title, 34, MUTED).to_edge(UP)
-    scene.play(FadeIn(head))
+def example(scene, tag, title, a, b, a_lab, b_lab, labs, lines, hide=(), pause=False):
+    scene.setup_bg()
+    k = kicker(tag).to_corner(UL, buff=0.55)
+    ttl = T(title, 40, INK, "ExtraBold").next_to(k, DOWN, 0.15, aligned_edge=LEFT)
+    scene.play(FadeIn(k), FadeIn(ttl, shift=DOWN * 0.1))
 
-    sq = build_square(a, b, a_lab, b_lab, labs, label_size=36)
-    body = VGroup(*sq["pieces"], sq["sides"]).shift(LEFT * 3 + DOWN * 0.3)
-    for l in sq["labels"]:
-        l.shift(LEFT * 3 + DOWN * 0.3)
-    scene.play(*[FadeIn(p) for p in sq["pieces"]], FadeIn(sq["sides"]))
+    pieces, sides = build_square(a, b, a_lab, b_lab, labs, 40)
+    VGroup(pieces, sides).move_to(LEFT * 3.1 + DOWN * 0.45)
+    scene.play(FadeIn(sides))
 
-    qmarks = []
-    for i, l in enumerate(sq["labels"]):
-        if i in hide or pause:
-            q = T("?", 44, INK, weight=BOLD).move_to(l)
-            qmarks.append((q, l))
-            scene.play(FadeIn(q), run_time=0.3)
+    qs = []
+    for i, p in enumerate(pieces):
+        if pause or i in hide:
+            p_q = block(*[p[0].width + 0.08, p[0].height + 0.08], COLS[i], "?", 44).move_to(p)
+            p_q[0].set_fill(opacity=0.35)
+            qs.append((p_q, p))
+            scene.play(FadeIn(p_q, scale=0.9), run_time=0.35)
         else:
-            scene.play(Write(l), run_time=0.6)
+            scene.play(FadeIn(p, scale=0.9), run_time=0.45)
 
     if pause:
-        tip = T("⏸  영상을 멈추고 그려보세요", 36, B_COL).to_edge(DOWN, buff=0.6)
-        scene.play(FadeIn(tip, shift=UP * 0.2))
-        timer = T("3", 60, B_COL, weight=BOLD).next_to(tip, UP, 0.3).shift(RIGHT * 3.2)
-        scene.play(FadeIn(timer))
+        c = caption("영상을 멈추고 직접 그려보세요", "PAUSE", accent=ORANGE)
+        scene.play(FadeIn(c, shift=UP * 0.15))
+        num = T("3", 72, ORANGE, "Black").next_to(c, UP, 0.35)
+        scene.play(FadeIn(num))
         for n in ["2", "1"]:
-            scene.wait(0.8)
-            scene.play(Transform(timer, T(n, 60, B_COL, weight=BOLD).move_to(timer)), run_time=0.2)
-        scene.wait(0.8)
-        scene.play(FadeOut(tip), FadeOut(timer))
-    elif qmarks:
-        ask = T("가운데 두 조각의 넓이는?", 34, B_COL).to_edge(DOWN, buff=0.6)
-        scene.play(FadeIn(ask))
+            scene.wait(0.7)
+            scene.play(Transform(num, T(n, 72, ORANGE, "Black").move_to(num)), run_time=0.2)
+        scene.wait(0.7)
+        scene.play(FadeOut(c), FadeOut(num))
+    elif qs:
+        c = caption("가운데 두 조각의 넓이는 얼마일까요?", "같이 풀기", accent=BLUE)
+        scene.play(FadeIn(c, shift=UP * 0.15))
         scene.wait(2.5)
-        scene.play(FadeOut(ask))
+        scene.play(FadeOut(c))
 
-    for q, l in qmarks:
-        scene.play(ReplacementTransform(q, l), run_time=0.5)
+    for p_q, p in qs:
+        scene.play(FadeOut(p_q), FadeIn(p), run_time=0.45)
 
-    ans = VGroup(*[T(s, 46, weight=BOLD) for s in answer]).arrange(DOWN, aligned_edge=LEFT, buff=0.35)
-    ans[-1].set_color(AB_COL)
-    ans.move_to(RIGHT * 3)
-    for line in ans:
+    eq = VGroup(*[T(s, 44 if i == 0 else 36, INK if i == 0 else MUTED, "ExtraBold" if i == 0 else "Medium")
+                  for i, s in enumerate(lines[:-1])])
+    res = T(lines[-1], 50, GREEN, "ExtraBold")
+    eq.add(res)
+    eq.arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to(RIGHT * 3.1 + DOWN * 0.45)
+    for line in eq:
         scene.play(Write(line), run_time=0.8)
-    scene.play(Create(SurroundingRectangle(ans[-1], color=AB_COL, buff=0.15)))
+    scene.play(Create(answer_pill(res)), run_time=0.6)
     scene.wait(2)
-    scene.play(FadeOut(Group(*scene.mobjects)), FadeIn(brand_tag()))
+    scene.clear_all()
 
 
-class S4Example1(Scene):
+class S4Example1(Base):
     def construct(self):
-        example_layout(self, "예제 ①  (x+3)²", 2.6, 1.5, "x", "3",
-                       ["x²", "3x", "3x", "9"],
-                       ["(x+3)²", "= x² + 3x + 3x + 9", "= x² + 6x + 9"])
+        example(self, "예제 ①  ·  보여주기", "(x+3)²", 2.6, 1.5, "x", "3",
+                ["x²", "3x", "3x", "9"],
+                ["(x+3)²", "= x² + 3x + 3x + 9", "= x² + 6x + 9"])
 
 
-class S5Example2(Scene):
+class S5Example2(Base):
     def construct(self):
-        example_layout(self, "예제 ②  (x+5)²  같이 풀어봐요", 2.4, 1.8, "x", "5",
-                       ["x²", "5x", "5x", "25"],
-                       ["(x+5)²", "= x² + 5x + 5x + 25", "= x² + 10x + 25"],
-                       hide=(1, 2))
+        example(self, "예제 ②  ·  같이 풀기", "(x+5)²", 2.4, 1.8, "x", "5",
+                ["x²", "5x", "5x", "25"],
+                ["(x+5)²", "= x² + 5x + 5x + 25", "= x² + 10x + 25"], hide=(1, 2))
 
 
-class S6Example3(Scene):
+class S6Example3(Base):
     def construct(self):
-        example_layout(self, "예제 ③  (2x+1)²  혼자 풀어봐요", 3.0, 1.0, "2x", "1",
-                       ["4x²", "2x", "2x", "1"],
-                       ["(2x+1)²", "= 4x² + 2x + 2x + 1", "= 4x² + 4x + 1"],
-                       pause=True)
+        example(self, "예제 ③  ·  혼자 풀기", "(2x+1)²", 3.0, 1.05, "2x", "1",
+                ["4x²", "2x", "2x", "1"],
+                ["(2x+1)²", "= 4x² + 2x + 2x + 1", "= 4x² + 4x + 1"], pause=True)
 
 
 # ── S7 정리 ──────────────────────────────────────────────────
-class S7Outro(Scene):
+class S7Outro(Base):
     def construct(self):
-        sq = build_square(1.6, 0.9, "a", "b", ["a²", "ab", "ab", "b²"], label_size=28)
-        small = VGroup(*sq["pieces"], *sq["labels"]).shift(UP * 1.2)
-        self.play(FadeIn(small))
-        line1 = T("공식이 헷갈리면?", 40, MUTED).next_to(small, DOWN, 0.6)
-        line2 = T("외우지 말고, 정사각형을 그리세요.", 48, INK, weight=BOLD).next_to(line1, DOWN, 0.3)
-        self.play(FadeIn(line1))
-        self.play(Write(line2))
+        self.setup_bg()
+        pieces, _ = build_square(1.5, 0.85, "a", "b", ["a²", "ab", "ab", "b²"], 28)
+        pieces.move_to(UP * 1.4)
+        self.play(FadeIn(pieces, scale=0.9))
+        l1 = T("공식이 헷갈리면?", 36, MUTED, "Medium")
+        l2 = T("외우지 말고, 정사각형을 그리세요.", 54, INK, "ExtraBold")
+        VGroup(l1, l2).arrange(DOWN, buff=0.3).next_to(pieces, DOWN, 0.6)
+        self.play(FadeIn(l1))
+        self.play(Write(l2), run_time=1.2)
         self.wait(1.2)
-        logo = T("외우지마 수학", 64, B_COL, weight=BOLD)
-        self.play(FadeOut(VGroup(small, line1, line2)), FadeIn(logo, scale=1.1))
+        dot = Dot(radius=0.14, color=ORANGE)
+        logo = VGroup(dot, T("외우지마 수학", 72, INK, "Black")).arrange(RIGHT, buff=0.25)
+        self.play(FadeOut(VGroup(pieces, l1, l2)), FadeIn(logo, scale=1.08))
         self.wait(1.5)
 
 
 # ── 전체 이어붙이기 ──────────────────────────────────────────
-class Ep01Full(Scene):
+class Ep01Full(Base):
     def construct(self):
-        for S in [S1Hook, S2Square, S3Formula, S4Example1, S5Example2, S6Example3, S7Outro]:
-            S.construct(self)
+        for Sc in [S1Hook, S2Square, S3Formula, S4Example1, S5Example2, S6Example3, S7Outro]:
+            Sc.construct(self)
             self.clear()
