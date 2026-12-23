@@ -26,6 +26,7 @@ h1{margin:0}
 .bar button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:none;font-weight:700;font-size:15px}
 .bar .main{background:var(--or);border-color:var(--or);color:#1a0d04}
 .grid{display:grid;gap:28px}
+@media(max-width:420px){.bar{gap:5px}.bar button{padding:0 4px;flex:1 1 auto;font-size:14px;white-space:nowrap}}
 @media(min-width:860px){.grid{grid-template-columns:1.15fr 1fr;align-items:start}.fieldcol{position:sticky;top:16px}}
 h2{font-size:18px;margin:0 0 8px;font-weight:800}
 .field{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1}
@@ -72,11 +73,12 @@ dialog::backdrop{background:rgba(5,10,16,.7)}
 <body>
 <main class="wrap">
   <h1><input id="title" maxlength="24" aria-label="라인업 제목"></h1>
-  <p class="hint">빈칸을 눌러 이름을 넣으세요. 자동으로 저장됩니다.</p>
+  <p class="hint">자리를 눌러 이름을 바꾸세요. 자동으로 저장됩니다.</p>
   <div class="bar">
     <button class="main" id="save">이미지 만들기</button>
     <button id="link">링크 복사</button>
-    <button id="reset">초기화</button>
+    <button id="base">기본값</button>
+    <button id="reset">비우기</button>
   </div>
   <div class="grid">
     <div class="fieldcol">
@@ -126,6 +128,10 @@ const POS={LF:['좌익수',17,29],CF:['중견수',50,14],RF:['우익수',83,29],
 const HIT=Object.keys(POS),ROLES=['마무리','셋업','필승조','추격조','롱릴리프','좌완','미정'],KEY='eagles-lineup';
 const $=s=>document.querySelector(s);
 const fresh=()=>({title:'나의 이글스 라인업',field:Object.fromEntries(HIT.map(p=>[p,''])),extra:{},order:['CF','LF','DH','3B','1B','RF','2B','C','SS'],sp:['','','','',''],today:0,bp:['마무리','셋업','셋업','필승조','추격조','추격조','롱릴리프'].map(role=>({role,name:''}))});
+// 처음 열었을 때 들어 있는 기본 라인업
+const BASE={field:{SS:'심우준',RF:'최인호',LF:'문현빈',DH:'강백호','3B':'노시환',CF:'페어차일드','1B':'채은성',C:'허인서','2B':'황영묵'},
+ order:['SS','RF','LF','DH','3B','CF','1B','C','2B'],sp:['왓슨','숄튼스','류현진','왕옌청','황준서'],
+ bp:[['마무리','이민우'],['셋업','박상원'],['셋업','이상규'],['필승조','정우주'],['좌완','조동욱'],['추격조','주현상'],['추격조','김서현'],['롱릴리프','김민우']].map(([role,name])=>({role,name}))};
 // 저장값이나 공유 링크가 깨져 있어도 안전한 형태로 맞춘다
 function clean(d){
   const s=fresh(),t=(v,n=12)=>typeof v==='string'?v.slice(0,n):'';
@@ -142,9 +148,9 @@ function clean(d){
 let S,cur,tab;
 try{
   const h=location.hash.startsWith('#d=')&&location.hash.slice(3);
-  S=clean(JSON.parse(h?decodeURIComponent(h):localStorage.getItem(KEY)));
+  S=clean(JSON.parse(h?decodeURIComponent(h):localStorage.getItem(KEY))||BASE);
   if(h)history.replaceState(null,'',location.pathname+location.search);
-}catch{S=fresh()}
+}catch{S=clean(BASE)}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 function el(tag,cls,text,on){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(on)e.onclick=on;return e}
 const get=([k,i])=>k==='f'?S.field[i]||'':k==='sp'?S.sp[i]:S.bp[i].name;
@@ -200,7 +206,9 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('di
 document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d)d.close()});
 $('#title').oninput=e=>{S.title=e.target.value;store()};
 $('#addbp').onclick=()=>{S.bp.push({role:'미정',name:''});commit()};
-$('#reset').onclick=()=>{if(confirm('입력한 라인업을 모두 지울까요?')){const x=S.extra;S=fresh();S.extra=x;commit()}};
+const restart=(msg,d)=>()=>{if(confirm(msg)){const x=S.extra;S=clean(d);S.extra=x;commit()}};
+$('#reset').onclick=restart('입력한 라인업을 모두 지울까요?');
+$('#base').onclick=restart('지금 라인업을 지우고 기본 라인업으로 되돌릴까요?',BASE);
 $('#link').onclick=async()=>{
   const u=location.href.split('#')[0]+'#d='+encodeURIComponent(JSON.stringify(S));
   try{await navigator.clipboard.writeText(u);toast('링크를 복사했어요')}catch{prompt('이 링크를 복사하세요',u)}
