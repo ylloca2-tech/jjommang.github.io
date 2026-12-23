@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14202e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="이글스 라인업">
+<title>한화 이글스 라인업 메이커</title>
+<style>
+:root{--or:#ff6a13;--navy:#14202e;--navy2:#1e2e40;--line:#33475c;--txt:#f4f1ea;--mut:#a9b7c5}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--navy);color:var(--txt);font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;line-height:1.4}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #ffd2b3;outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 40px}
+h1{margin:0}
+#title{width:100%;background:none;border:0;border-bottom:2px solid transparent;font-size:clamp(24px,6vw,36px);font-weight:900;letter-spacing:-.03em;padding:4px 0;border-radius:0}
+#title:focus{border-color:var(--or);outline:0}
+.hint{color:var(--mut);font-size:14px;margin:2px 0 12px}
+.bar{display:flex;gap:8px;margin-bottom:16px}
+.bar button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:none;font-weight:700;font-size:15px}
+.bar .main{background:var(--or);border-color:var(--or);color:#1a0d04}
+.grid{display:grid;gap:28px}
+@media(min-width:860px){.grid{grid-template-columns:1.15fr 1fr;align-items:start}.fieldcol{position:sticky;top:16px}}
+h2{font-size:18px;margin:0 0 8px;font-weight:800}
+.field{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1}
+.field svg{position:absolute;inset:0;width:100%;height:100%}
+.spot{position:absolute;transform:translate(-50%,-50%);width:23.5%;min-height:46px;padding:4px 2px;border-radius:8px;border:2px solid #fff;background:#fff;color:var(--navy);text-align:center;line-height:1.2}
+.spot small{display:block;font-size:11px;font-weight:700;color:#a83c00}
+.spot b{display:block;font-size:clamp(13px,3.7vw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spot.empty{background:rgba(20,32,46,.72);color:#fff;border:2px dashed rgba(255,255,255,.75)}
+.spot.empty small{color:#ffc7a3}
+.row{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);min-height:50px}
+.num{width:28px;font-size:20px;font-weight:900;color:var(--or);text-align:center;font-variant-numeric:tabular-nums;flex:none}
+.pos{width:58px;font-size:13px;color:var(--mut);flex:none}
+.name{flex:1;min-width:0;min-height:46px;text-align:left;background:none;border:0;font-size:17px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.name.empty{color:var(--mut);font-weight:400}
+.ic{width:42px;height:42px;flex:none;border:0;border-radius:8px;background:var(--navy2);font-size:16px}
+.ic:disabled{opacity:.3;cursor:default}
+.today{min-height:38px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:none;font-size:13px;flex:none}
+.today[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#1a0d04;font-weight:800}
+.row select{width:100px;height:42px;font-size:16px;background:var(--navy2);border:0;border-radius:8px;padding:0 6px;flex:none}
+.add{width:100%;min-height:46px;margin-top:10px;border:1px dashed var(--line);border-radius:8px;background:none;color:var(--mut)}
+section+section{margin-top:28px}
+dialog{border:0;padding:0;color:var(--txt);background:var(--navy2);width:min(520px,100%);max-width:100%;border-radius:16px}
+dialog::backdrop{background:rgba(5,10,16,.7)}
+@media(max-width:600px){dialog{margin:auto 0 0;border-radius:16px 16px 0 0}}
+.in{padding:18px 16px max(18px,env(safe-area-inset-bottom))}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.head h2{margin:0}
+.enter{display:flex;gap:8px}
+.enter input{flex:1;min-width:0;height:48px;font-size:17px;border-radius:8px;border:1px solid var(--line);background:var(--navy);padding:0 12px}
+.enter button{padding:0 18px;border:0;border-radius:8px;background:var(--or);color:#1a0d04;font-weight:800}
+.tabs{display:flex;gap:6px;margin:12px 0 8px}
+.tabs button{min-height:40px;padding:0 12px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut)}
+.tabs button[aria-pressed=true]{color:var(--txt);border-color:var(--or);font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;height:min(38vh,300px);overflow:auto}
+.chips button{min-height:42px;padding:0 13px;border-radius:8px;border:1px solid var(--line);background:var(--navy)}
+.chips button.used{opacity:.55}
+.chips small{color:var(--or);margin-left:5px}
+.clear{margin-top:12px;min-height:44px;background:none;border:0;color:#ffb48a;text-decoration:underline}
+#shot img{width:100%;max-height:68vh;object-fit:contain;display:block}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:var(--navy);padding:11px 18px;border-radius:8px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1><input id="title" maxlength="24" aria-label="라인업 제목"></h1>
+  <p class="hint">빈칸을 눌러 이름을 넣으세요. 자동으로 저장됩니다.</p>
+  <div class="bar">
+    <button class="main" id="save">이미지 만들기</button>
+    <button id="link">링크 복사</button>
+    <button id="reset">초기화</button>
+  </div>
+  <div class="grid">
+    <div class="fieldcol">
+      <h2>수비 포지션</h2>
+      <div class="field" id="field">
+        <svg id="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="1000" height="1000" aria-hidden="true">
+          <rect width="400" height="400" fill="#23543a"/>
+          <path d="M200 366L-22 144Q200-94 422 144Z" fill="#a9683d"/>
+          <path d="M200 366L-10 156Q200-68 410 156Z" fill="#33774f"/>
+          <path d="M200 382L70 252Q200 96 330 252Z" fill="#b87648"/>
+          <path d="M200 336L122 258L200 180L278 258Z" fill="#33774f"/>
+          <path d="M200 356L-6 150M200 356L406 150" stroke="#fff" stroke-width="2" opacity=".85"/>
+          <circle cx="200" cy="258" r="17" fill="#b87648"/><circle cx="200" cy="356" r="24" fill="#b87648"/>
+          <g fill="#fff"><path d="M200 173l7 7-7 7-7-7zM122 251l7 7-7 7-7-7zM278 251l7 7-7 7-7-7zM200 362l-6-6v-5h12v5z"/></g>
+        </svg>
+      </div>
+    </div>
+    <div>
+      <section><h2>타순</h2><div id="order"></div></section>
+      <section><h2>선발 로테이션</h2><div id="sp"></div></section>
+      <section><h2>불펜</h2><div id="bp"></div><button class="add" id="addbp">불펜 투수 추가</button></section>
+    </div>
+  </div>
+</main>
+<dialog id="pick" aria-labelledby="ptitle"><div class="in">
+  <div class="head"><h2 id="ptitle"></h2><button class="ic" data-close aria-label="닫기">✕</button></div>
+  <form class="enter" id="pform"><input id="pname" maxlength="12" placeholder="이름 직접 입력" aria-label="선수 이름" autocomplete="off" enterkeyhint="done"><button>넣기</button></form>
+  <div class="tabs" id="tabs"></div><div class="chips" id="chips"></div>
+  <button class="clear" id="pclear">이 자리 비우기</button>
+</div></dialog>
+<dialog id="shot" aria-label="라인업 이미지"><div class="in">
+  <div class="head"><h2>라인업 이미지</h2><button class="ic" data-close aria-label="닫기">✕</button></div>
+  <img alt="완성된 라인업 이미지"><p class="hint" style="margin-top:10px">휴대폰에서는 이미지를 길게 눌러 저장할 수 있어요.</p>
+  <div class="bar" style="margin:0"><button class="main" id="down">저장</button><button id="share">공유</button></div>
+</div></dialog>
+<div id="toast" role="status"></div>
+<script>
+// 선수 명단: 이름을 추가/삭제하려면 여기만 고치면 됩니다 (2026년 12월 기준)
+const ROSTER={
+ 투수:'류현진 문동주 왓슨 숄튼스 왕옌청 엄상백 정우주 황준서 김서현 이민우 주현상 박상원 조동욱 강재민 윤산흠 김종수 이상규 원종혁 이형범 이교훈 정이황 김민우 권민규 박준영(68) 박준영(96) 강건우 배민서 장지수 박재규 김범준 하동준 남지민 김기중 김규연',
+ 포수:'최재훈 허인서 이재원 장규현 박상언',
+ 내야수:'노시환 강백호 채은성 심우준 이도윤 황영묵 정은원 최원준 정민규 한경빈 박정현 이지성 최유빈 배승수 이민준',
+ 외야수:'문현빈 페어차일드 오재원 이원석 이진영 김태연 최인호 권광민 임종찬 유로결 유민 한지윤 이도훈'
+};
+for(const k in ROSTER)ROSTER[k]=ROSTER[k].split(' ');
+const POS={LF:['좌익수',17,29],CF:['중견수',50,14],RF:['우익수',83,29],SS:['유격수',34,46],'2B':['2루수',66,46],'3B':['3루수',15,63],'1B':['1루수',85,63],C:['포수',50,91],DH:['지명타자',85,91]};
+const HIT=Object.keys(POS),ROLES=['마무리','셋업','필승조','추격조','롱릴리프','좌완','미정'],KEY='eagles-lineup';
+const $=s=>document.querySelector(s);
+const fresh=()=>({title:'나의 이글스 라인업',field:Object.fromEntries(HIT.map(p=>[p,''])),extra:{},order:['CF','LF','DH','3B','1B','RF','2B','C','SS'],sp:['','','','',''],today:0,bp:['마무리','셋업','셋업','필승조','추격조','추격조','롱릴리프'].map(role=>({role,name:''}))});
+// 저장값이나 공유 링크가 깨져 있어도 안전한 형태로 맞춘다
+function clean(d){
+  const s=fresh(),t=(v,n=12)=>typeof v==='string'?v.slice(0,n):'';
+  if(!d||typeof d!=='object')return s;
+  if(typeof d.title==='string')s.title=t(d.title,24);
+  for(const p of HIT)s.field[p]=t(d.field?.[p]);
+  for(const k in ROSTER)if(Array.isArray(d.extra?.[k]))s.extra[k]=d.extra[k].map(v=>t(v)).filter(Boolean).slice(0,60);
+  if(Array.isArray(d.order)&&d.order.length===9&&HIT.every(p=>d.order.includes(p)))s.order=[...d.order];
+  if(Array.isArray(d.sp))s.sp=s.sp.map((_,i)=>t(d.sp[i]));
+  if([0,1,2,3,4].includes(d.today))s.today=d.today;
+  if(Array.isArray(d.bp))s.bp=d.bp.slice(0,12).map(b=>({role:ROLES.includes(b?.role)?b.role:'미정',name:t(b?.name)}));
+  return s;
+}
+let S,cur,tab;
+try{
+  const h=location.hash.startsWith('#d=')&&location.hash.slice(3);
+  S=clean(JSON.parse(h?decodeURIComponent(h):localStorage.getItem(KEY)));
+  if(h)history.replaceState(null,'',location.pathname+location.search);
+}catch{S=fresh()}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+function el(tag,cls,text,on){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(on)e.onclick=on;return e}
+const get=([k,i])=>k==='f'?S.field[i]||'':k==='sp'?S.sp[i]:S.bp[i].name;
+const set=([k,i],v)=>{k==='f'?S.field[i]=v:k==='sp'?S.sp[i]=v:S.bp[i].name=v};
+const label=([k,i])=>k==='f'?POS[i][0]:k==='sp'?(i+1)+'선발':S.bp[i].role==='미정'?'불펜':S.bp[i].role;
+const slots=()=>[...HIT.map(p=>['f',p]),...S.sp.map((_,i)=>['sp',i]),...S.bp.map((_,i)=>['bp',i])];
+function nameBtn(slot){const n=get(slot),b=el('button','name'+(n?'':' empty'),n||'이름 넣기',()=>openPick(slot));b.setAttribute('aria-label',label(slot)+' '+(n||'비어 있음'));return b}
+function spot(name,lab,x,y,slot){const b=el('button','spot'+(name?'':' empty'),null,()=>openPick(slot));b.style.left=x+'%';b.style.top=y+'%';b.append(el('small','',lab),el('b','',name||'+'));return b}
+function render(){
+  $('#title').value=S.title;
+  document.querySelectorAll('.spot').forEach(e=>e.remove());
+  for(const p of HIT)$('#field').append(spot(S.field[p],POS[p][0],POS[p][1],POS[p][2],['f',p]));
+  $('#field').append(spot(S.sp[S.today],'투수',50,65,['sp',S.today]));
+  $('#order').replaceChildren(...S.order.map((p,i)=>{
+    const r=el('div','row');r.append(el('span','num',i+1),el('span','pos',POS[p][0]),nameBtn(['f',p]));
+    for(const [d,c,w] of [[-1,'▲','위로'],[1,'▼','아래로']]){
+      const b=el('button','ic',c,()=>{[S.order[i],S.order[i+d]]=[S.order[i+d],S.order[i]];commit();
+        const t=$('#order').children[i+d].querySelectorAll('.ic');(d<0?(t[0].disabled?t[1]:t[0]):(t[1].disabled?t[0]:t[1])).focus()});
+      b.disabled=!S.order[i+d];b.setAttribute('aria-label',(i+1)+'번 타자 '+w);r.append(b)}
+    return r}));
+  $('#sp').replaceChildren(...S.sp.map((_,i)=>{
+    const r=el('div','row'),b=el('button','today','오늘 등판',()=>{S.today=i;commit()});
+    b.setAttribute('aria-pressed',S.today===i);r.append(el('span','num',i+1),nameBtn(['sp',i]),b);return r}));
+  $('#bp').replaceChildren(...S.bp.map((o,i)=>{
+    const r=el('div','row'),s=el('select');s.setAttribute('aria-label',(i+1)+'번째 불펜 보직');
+    ROLES.forEach(x=>s.append(new Option(x,x,false,x===o.role)));s.onchange=()=>{o.role=s.value;commit()};
+    const x=el('button','ic','✕',()=>{S.bp.splice(i,1);commit()});x.setAttribute('aria-label',(o.name||'빈 자리')+' 삭제');
+    r.append(s,nameBtn(['bp',i]),x);return r}));
+  $('#addbp').hidden=S.bp.length>=12;
+}
+function commit(){store();render()}
+function openPick(slot){
+  cur=slot;const [k,p]=slot;
+  tab=k!=='f'?'투수':p==='C'?'포수':/F$/.test(p)?'외야수':'내야수';
+  $('#ptitle').textContent=label(slot);$('#pname').value=get(slot);$('#pclear').hidden=!get(slot);chips();
+  $('#pick').showModal();$('#pick [data-close]').focus();
+}
+function chips(){
+  $('#tabs').replaceChildren(...(cur[0]==='f'?['포수','내야수','외야수']:['투수']).map(t=>{const b=el('button','',t,()=>{tab=t;chips()});b.setAttribute('aria-pressed',t===tab);return b}));
+  const all=slots();
+  $('#chips').replaceChildren(...ROSTER[tab].concat(S.extra[tab]||[]).map(n=>{const at=all.find(s=>get(s)===n),b=el('button',at?'used':'',n,()=>put(n));if(at)b.append(el('small','',label(at)));return b}));
+}
+function put(n){
+  n=n.trim();const old=get(cur),at=n&&slots().find(s=>get(s)===n&&(s[0]!==cur[0]||s[1]!==cur[1]));
+  if(at){set(at,old);toast(old?n+' ↔ '+old+' 자리 교체':n+' 자리 이동')}
+  if(n&&!Object.values(ROSTER).flat().concat(...Object.values(S.extra)).includes(n))(S.extra[tab]??=[]).push(n);
+  set(cur,n);$('#pick').close();commit();
+}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2000)}
+$('#pform').onsubmit=e=>{e.preventDefault();put($('#pname').value)};
+$('#pclear').onclick=()=>put('');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d)d.close()});
+$('#title').oninput=e=>{S.title=e.target.value;store()};
+$('#addbp').onclick=()=>{S.bp.push({role:'미정',name:''});commit()};
+$('#reset').onclick=()=>{if(confirm('입력한 라인업을 모두 지울까요?')){const x=S.extra;S=fresh();S.extra=x;commit()}};
+$('#link').onclick=async()=>{
+  const u=location.href.split('#')[0]+'#d='+encodeURIComponent(JSON.stringify(S));
+  try{await navigator.clipboard.writeText(u);toast('링크를 복사했어요')}catch{prompt('이 링크를 복사하세요',u)}
+};
+let file;
+async function draw(){
+  const rows=Math.max(9,S.bp.length),W=1080,H=1250+rows*58+50,c=el('canvas');c.width=W;c.height=H;
+  const g=c.getContext('2d'),F='Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  const T=(s,x,y,size,w,col,al='left',max)=>{g.font=`${w} ${size}px ${F}`;g.fillStyle=col;g.textAlign=al;g.fillText(s,x,y,max)};
+  g.fillStyle='#14202e';g.fillRect(0,0,W,H);T(S.title||'나의 이글스 라인업',40,92,56,900,'#f4f1ea','left',1000);
+  const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString($('#art')));await im.decode();
+  g.drawImage(im,40,130,1000,1000);
+  const box=(n,l,x,y)=>{const X=40+x*10,Y=130+y*10;g.fillStyle=n?'#fff':'rgba(20,32,46,.72)';g.beginPath();g.rect(X-112,Y-50,224,100);g.fill();
+    T(l,X,Y-14,25,700,n?'#a83c00':'#ffc7a3','center');T(n||'-',X,Y+31,39,800,n?'#14202e':'#fff','center',208)};
+  for(const p of HIT)box(S.field[p],POS[p][0],POS[p][1],POS[p][2]);box(S.sp[S.today],'투수',50,65);
+  const col=(h,x,list,off,nw)=>{T(h,x,1200,32,800,'#ff6a13');list.forEach(([a,n],i)=>{const y=1258+i*58;T(a,x,y,25,600,'#a9b7c5','left',off-12);T(n||'-',x+off,y,33,700,'#f4f1ea','left',nw)})};
+  col('타순',40,S.order.map((p,i)=>[`${i+1}  ${POS[p][0]}`,S.field[p]]),145,190);
+  col('선발',410,S.sp.map((n,i)=>[i+1,n]),36,220);
+  col('불펜',710,S.bp.map(b=>[b.role,b.name]),118,210);
+  return new Promise(r=>c.toBlob(r,'image/png'));
+}
+$('#save').onclick=async()=>{
+  try{const b=await draw();file=new File([b],'eagles-lineup.png',{type:'image/png'});
+    const i=$('#shot img');if(i.src)URL.revokeObjectURL(i.src);i.src=URL.createObjectURL(b);
+    $('#share').hidden=!navigator.canShare?.({files:[file]});$('#shot').showModal();
+  }catch{toast('이미지를 만들지 못했어요')}
+};
+$('#down').onclick=()=>{const a=el('a');a.href=$('#shot img').src;a.download=file.name;a.click()};
+$('#share').onclick=()=>navigator.share({files:[file]}).catch(()=>{});
+render();
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
