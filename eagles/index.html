@@ -42,6 +42,7 @@ h2{font-size:18px;margin:0 0 8px;font-weight:800}
 .name{flex:1;min-width:0;min-height:46px;text-align:left;background:none;border:0;font-size:17px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .name.empty{color:var(--mut);font-weight:400}
 .ic{width:42px;height:42px;flex:none;border:0;border-radius:8px;background:var(--navy2);font-size:16px}
+#bp .ic{width:36px}
 .ic:disabled{opacity:.3;cursor:default}
 .today{min-height:38px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:none;font-size:13px;flex:none}
 .today[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#1a0d04;font-weight:800}
@@ -159,6 +160,13 @@ const label=([k,i])=>k==='f'?POS[i][0]:k==='sp'?(i+1)+'선발':S.bp[i].role==='�
 const slots=()=>[...HIT.map(p=>['f',p]),...S.sp.map((_,i)=>['sp',i]),...S.bp.map((_,i)=>['bp',i])];
 function nameBtn(slot){const n=get(slot),b=el('button','name'+(n?'':' empty'),n||'이름 넣기',()=>openPick(slot));b.setAttribute('aria-label',label(slot)+' '+(n||'비어 있음'));return b}
 function spot(name,lab,x,y,slot){const b=el('button','spot'+(name?'':' empty'),null,()=>openPick(slot));b.style.left=x+'%';b.style.top=y+'%';b.append(el('small','',lab),el('b','',name||'+'));return b}
+// 위아래로 순서를 바꾸는 버튼 한 쌍
+function movers(list,i,box,who){
+  return [[-1,'▲','위로'],[1,'▼','아래로']].map(([d,c,w])=>{
+    const b=el('button','ic mv',c,()=>{[list[i],list[i+d]]=[list[i+d],list[i]];commit();
+      const t=[...$(box).children[i+d].querySelectorAll('.mv')];if(d>0)t.reverse();(t[0].disabled?t[1]:t[0]).focus()});
+    b.disabled=!list[i+d];b.setAttribute('aria-label',who+' '+w);return b});
+}
 function render(){
   $('#title').value=S.title;
   document.querySelectorAll('.spot').forEach(e=>e.remove());
@@ -166,10 +174,7 @@ function render(){
   $('#field').append(spot(S.sp[S.today],'투수',50,65,['sp',S.today]));
   $('#order').replaceChildren(...S.order.map((p,i)=>{
     const r=el('div','row');r.append(el('span','num',i+1),el('span','pos',POS[p][0]),nameBtn(['f',p]));
-    for(const [d,c,w] of [[-1,'▲','위로'],[1,'▼','아래로']]){
-      const b=el('button','ic',c,()=>{[S.order[i],S.order[i+d]]=[S.order[i+d],S.order[i]];commit();
-        const t=$('#order').children[i+d].querySelectorAll('.ic');(d<0?(t[0].disabled?t[1]:t[0]):(t[1].disabled?t[0]:t[1])).focus()});
-      b.disabled=!S.order[i+d];b.setAttribute('aria-label',(i+1)+'번 타자 '+w);r.append(b)}
+    r.append(...movers(S.order,i,'#order',(i+1)+'번 타자'));
     return r}));
   $('#sp').replaceChildren(...S.sp.map((_,i)=>{
     const r=el('div','row'),b=el('button','today','오늘 등판',()=>{S.today=i;commit()});
@@ -178,7 +183,7 @@ function render(){
     const r=el('div','row'),s=el('select');s.setAttribute('aria-label',(i+1)+'번째 불펜 보직');
     ROLES.forEach(x=>s.append(new Option(x,x,false,x===o.role)));s.onchange=()=>{o.role=s.value;commit()};
     const x=el('button','ic','✕',()=>{S.bp.splice(i,1);commit()});x.setAttribute('aria-label',(o.name||'빈 자리')+' 삭제');
-    r.append(s,nameBtn(['bp',i]),x);return r}));
+    r.append(s,nameBtn(['bp',i]),...movers(S.bp,i,'#bp',o.name||'빈 자리'),x);return r}));
   $('#addbp').hidden=S.bp.length>=12;
 }
 function commit(){store();render()}
